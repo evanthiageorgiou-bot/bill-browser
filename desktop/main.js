@@ -207,7 +207,8 @@ function createWindow({ privateMode = false } = {}) {
   win.loadFile(path.join(__dirname, 'ui', 'index.html'), { query: { private: privateMode ? '1' : '0' } });
   win.webContents.once('did-finish-load', () => newTab(state));
   win.webContents.on('before-input-event', (e, input) => handleShortcut(state, e, input));
-  win.on('enter-full-screen', () => sendState(state));
+  win.on('enter-full-screen', () => { layout(state); sendState(state); });
+  win.on('leave-full-screen', () => { layout(state); sendState(state); });
   win.on('resize', () => layout(state));
   win.on('closed', () => {
     windows.delete(state);
@@ -220,7 +221,10 @@ function layout(state) {
   const [w, h] = state.win.getContentSize();
   const top = state.fullscreen ? 0 : state.top;
   for (const t of state.tabs) {
-    t.view.setBounds({ x: 0, y: top, width: w, height: Math.max(0, h - top) });
+    // Page floats as a rounded card inside the window (edge-to-edge in full screen).
+    const m = state.fullscreen || state.win.isFullScreen() ? 0 : 8;
+    t.view.setBounds({ x: m, y: top, width: Math.max(0, w - 2 * m), height: Math.max(0, h - top - m) });
+    t.view.setBorderRadius?.(m ? 12 : 0);
     t.view.setVisible(t === state.active);
   }
 }
@@ -269,7 +273,7 @@ function newTab(state, url) {
   const view = new WebContentsView({
     webPreferences: { session: state.ses, contextIsolation: true, sandbox: true, safeDialogs: true }
   });
-  view.setBackgroundColor('#0b0820');
+  view.setBackgroundColor('#16161f');
   const tab = { id: nextId++, view, favicon: null };
   state.tabs.push(tab);
   state.win.contentView.addChildView(view);

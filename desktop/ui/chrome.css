@@ -7,8 +7,8 @@ body.private .bg { background: radial-gradient(80% 70% at 20% -10%, rgba(139,108
 .ic { flex: none; display: block; }
 .grow { flex: 1; min-width: 0; }
 
-#chrome { position: fixed; inset: 0 0 auto 0; -webkit-app-region: drag; background: rgba(22,22,30,.9);
-          border-bottom: 1px solid rgba(255,255,255,.07); }
+#chrome { position: fixed; inset: 0 0 auto 0; -webkit-app-region: drag; background: transparent;
+          }
 
 /* ---------- toolbar buttons ---------- */
 .tbtn { -webkit-app-region: no-drag; position: relative; width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
@@ -28,7 +28,8 @@ body.mac #tabs { padding-left: 80px; padding-right: 10px; }
        padding: 0 6px 0 10px; width: 230px; min-width: 44px; flex: 0 1 230px; border-radius: 10px; box-sizing: border-box;
        color: rgba(255,255,255,.78); position: relative; transition: background .15s, color .15s; animation: tabIn .2s ease-out; }
 .tab:hover { background: rgba(255,255,255,.08); color: #fff; }
-.tab.active { color: #fff; background: rgba(255,255,255,.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.tab.active { color: #fff; background: rgba(255,255,255,.13); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 14px rgba(0,0,0,.25); }
+.tab.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--violet), var(--accent), var(--teal)); opacity: .9; }
 .tab:not(.active) + .tab:not(.active):not(:hover)::before { content: ""; position: absolute; left: -2px; top: 9px; bottom: 9px; width: 1px; background: rgba(255,255,255,.14); }
 .tab:hover::before, .tab.active::before, .tab:hover + .tab::before { display: none; }
 .tab.dragging { opacity: .5; }
@@ -81,7 +82,7 @@ body.mac #tabs { padding-left: 80px; padding-right: 10px; }
 
 /* ---------- bookmarks toolbar ---------- */
 #bmbar { display: none; align-items: center; gap: 2px; padding: 0 8px 5px; height: 30px; box-sizing: border-box; overflow: hidden; }
-body.bmbar #bmbar { display: flex; }
+body.bmbar.hasbm #bmbar { display: flex; }
 .bm { -webkit-app-region: no-drag; display: flex; align-items: center; gap: 6px; height: 25px; padding: 0 8px; border-radius: 7px; max-width: 170px; flex: none; color: rgba(255,255,255,.88); font-size: 12.5px; }
 .bm:hover { background: rgba(255,255,255,.12); }
 .bm span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -100,7 +101,7 @@ body.finding #findbar { display: flex; }
 .spacer { flex: 1; }
 
 /* ---------- overlays ---------- */
-#backdrop { position: fixed; inset: var(--top) 0 0 0; background-size: 100% auto; background-repeat: no-repeat; background-color: #0b0820;
+#backdrop { position: fixed; inset: var(--top) 8px 8px 8px; border-radius: 12px; overflow: hidden; background-size: 100% auto; background-repeat: no-repeat; background-color: #0b0820;
             opacity: 0; pointer-events: none; transition: opacity .2s; }
 #backdrop.on { opacity: 1; pointer-events: auto; }
 #backdrop.blur { filter: brightness(.55); }
@@ -166,3 +167,11 @@ select option { color: #000; }
 .about img { width: 76px; height: 76px; border-radius: 20px; }
 .about h2 { margin-top: 10px; }
 .about p { opacity: .75; line-height: 1.5; }
+
+/* polish */
+#urlbar { background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.08); box-shadow: none; }
+#urlbar:hover { background: rgba(0,0,0,.34); }
+.shield { background: rgba(47,211,176,.12); border-radius: 17px; }
+.shield:hover { background: rgba(47,211,176,.2); }
+#progress { left: 8px; right: auto; bottom: 0; border-radius: 2px; }
+#bar { padding-bottom: 8px; }

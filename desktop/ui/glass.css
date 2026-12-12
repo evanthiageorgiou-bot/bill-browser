@@ -3,9 +3,10 @@
   --ink: #101016; --pink: #ff4fa3; --blue: #4d7dff; --teal: #2fd3b0; --violet: #8b6cff; --accent: #6aa8ff;
 }
 .bg { position: fixed; inset: 0; z-index: -1; background:
-  radial-gradient(90% 60% at 10% -10%, rgba(139,108,255,.16), transparent 60%),
-  radial-gradient(70% 60% at 100% 110%, rgba(47,211,176,.09), transparent 60%), var(--ink); }
-.bg i { display: none; }
+  radial-gradient(60% 80% at 0% 0%, rgba(139,108,255,.32), transparent 70%),
+  radial-gradient(50% 70% at 100% 0%, rgba(77,125,255,.22), transparent 70%),
+  radial-gradient(60% 60% at 100% 100%, rgba(47,211,176,.14), transparent 70%),
+  linear-gradient(180deg, #17142a, #0f0f17); }
 body.mac .bg { background: rgba(16,16,22,.55); }
 .glass {
   position: relative;

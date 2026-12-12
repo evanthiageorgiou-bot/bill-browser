@@ -36,3 +36,11 @@ const LINKS = [
 ];
 document.getElementById('links').innerHTML = LINKS.map(([t, u, ic, g], i) =>
   `<a href="${u}" style="animation-delay:${i * 0.04}s"><div class="tile" style="background:linear-gradient(135deg,${g})"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P[ic]}</svg></div><span>${t}</span></a>`).join('');
+
+const tick = () => {
+  const d = new Date();
+  document.getElementById('clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const h = d.getHours();
+  document.getElementById('greet').textContent = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+};
+tick(); setInterval(tick, 10000);

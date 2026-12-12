@@ -88,6 +88,7 @@ function render() {
   const tab = activeTab();
   renderTabs();
   document.body.classList.toggle('bmbar', !!state.settings.showBookmarksBar);
+  document.body.classList.toggle('hasbm', state.bookmarks.length > 0);
   renderBookmarks();
   renderDownloads();
   if (!tab) return;
