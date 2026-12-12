@@ -64,7 +64,6 @@ function renderTabs() {
     const html = `<div class="fav">${fav}</div><span class="title">${esc(t.title)}</span>${audio}<div class="x" title="Close tab (Ctrl+W)">${icon('close', 14)}</div>`;
     if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
     el.classList.toggle('active', t.id === state.active);
-    el.classList.toggle('glass', t.id === state.active);
     el.classList.toggle('narrow', narrow);
     el.title = t.title + (t.url ? '\n' + t.url : '');
   });

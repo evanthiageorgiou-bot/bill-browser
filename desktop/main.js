@@ -518,14 +518,16 @@ ipcMain.handle('stats', () => ({ totalBlocked, settings }));
 
 // ---------- App lifecycle ----------
 app.commandLine.appendSwitch('disable-features', 'InterestFeedContentSuggestions,PrivacySandboxAdsAPIs,FledgeInterestGroups,BrowsingTopics,AttributionReportingCrossAppWeb');
-app.commandLine.appendSwitch('enable-features', 'ReduceUserAgent');
+app.commandLine.appendSwitch('enable-features', 'ReduceUserAgent,BackForwardCache');
 
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([
     { role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }
   ]) : null);
-  try { await loadBlocker(); } catch (err) { console.error('Ad blocker failed to load:', err); }
   createWindow();
+  loadBlocker().then(() => {
+    for (const st of windows) if (settings.blockAds) { blocker.enableBlockingInSession(st.ses); installRules(st.ses); }
+  }).catch((err) => console.error('Ad blocker failed to load:', err));
   app.on('activate', () => { if (!windows.size) createWindow(); });
 });
 
