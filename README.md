@@ -22,6 +22,16 @@ Android · Windows · macOS · Linux</p>
 | Ad-tech APIs off (Topics, FLEDGE, Attribution) | ✅ | — |
 | Private search (DuckDuckGo default) | ✅ | ✅ |
 
+## A full browser, not a toy (desktop)
+- **Smart address bar**: suggestions from your open tabs and bookmarks, "switch to tab", one-key search (Ctrl+K)
+- **Bookmarks** toolbar and panel (Ctrl+D to save, Ctrl+Shift+B to show or hide)
+- **Downloads** panel with live progress, open and show-in-folder
+- **Find in page** (Ctrl+F) with match count and match case
+- **Zoom** per tab (Ctrl + / − / 0), full screen (F11), print (Ctrl+P), developer tools (F12)
+- **Tabs**: drag to reorder, right-click menu, mute playing tabs, reopen closed tab (Ctrl+Shift+T), Ctrl+1…9
+- **Right-click menus** on pages, links, images and text (open in private window, copy clean link, search selection…)
+- Clean line icons throughout, liquid glass panels over a live blur of the page
+
 ## Layout
 - `desktop/`: Electron (Chromium) browser for Windows, macOS and Linux
 - `android/`: native Android browser (WebView), built with `android/build.sh`

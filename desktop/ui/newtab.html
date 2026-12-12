@@ -2,50 +2,47 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:">
 <title>New Tab</title>
 <link rel="stylesheet" href="glass.css">
 <style>
   html, body { margin: 0; height: 100%; }
-  body { font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", "DejaVu Sans", sans-serif; color: #fff; display: grid; place-items: center; }
-  main { width: min(640px, 90vw); text-align: center; animation: rise .6s cubic-bezier(.2,1.2,.4,1); }
+  body { font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", "DejaVu Sans", sans-serif; color: #fff; display: grid; place-items: center; }
+  main { width: min(680px, 90vw); text-align: center; animation: rise .6s cubic-bezier(.2,1.2,.4,1); margin-top: -4vh; }
   @keyframes rise { from { opacity: 0; transform: translateY(20px) scale(.97); } }
-  .logo { width: 84px; height: 84px; margin: 0 auto 16px; border-radius: 26px; display: grid; place-items: center; font-size: 44px; font-weight: 900; }
-  h1 { font-size: 40px; margin: 0 0 6px; letter-spacing: -1px; }
-  p { opacity: .75; margin: 0 0 28px; }
-  form { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px; border-radius: 28px; transition: transform .25s, box-shadow .25s; }
-  form:focus-within { transform: scale(1.02); box-shadow: 0 0 0 2px rgba(95,180,255,.5), 0 14px 40px rgba(0,0,0,.35); }
-  input { flex: 1; background: none; border: 0; outline: 0; color: #fff; font: inherit; font-size: 17px; }
+  .logo { width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 22px; display: block; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+  h1 { font-size: 34px; margin: 0 0 22px; letter-spacing: -.8px; font-weight: 800; }
+  form { display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 20px; border-radius: 27px; transition: transform .25s, box-shadow .25s; }
+  form:focus-within { transform: scale(1.015); box-shadow: 0 0 0 2px rgba(95,180,255,.6), 0 14px 40px rgba(0,0,0,.35); }
+  form svg { opacity: .75; }
+  input { flex: 1; background: none; border: 0; outline: 0; color: #fff; font: inherit; font-size: 16.5px; }
   input::placeholder { color: rgba(255,255,255,.6); }
-  .links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 32px; }
-  .links a { color: #fff; text-decoration: none; padding: 16px 8px; border-radius: 20px; font-size: 13px; transition: transform .2s; animation: rise .6s backwards cubic-bezier(.2,1.2,.4,1); }
-  .links a:hover { transform: translateY(-3px) scale(1.04); }
-  .links a b { display: block; font-size: 26px; margin-bottom: 6px; }
-  .links a:nth-child(2) { animation-delay: .05s } .links a:nth-child(3) { animation-delay: .1s } .links a:nth-child(4) { animation-delay: .15s }
-  .links a:nth-child(5) { animation-delay: .2s } .links a:nth-child(6) { animation-delay: .25s } .links a:nth-child(7) { animation-delay: .3s } .links a:nth-child(8) { animation-delay: .35s }
-  .note { margin-top: 30px; font-size: 13px; opacity: .65; }
+  .links { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; margin-top: 34px; }
+  .links a { color: #fff; text-decoration: none; padding: 10px 2px; border-radius: 16px; font-size: 12px; transition: transform .2s, background .2s; animation: rise .6s backwards cubic-bezier(.2,1.2,.4,1); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .links a:hover { transform: translateY(-3px); background: rgba(255,255,255,.08); }
+  .links .tile { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; }
+  .links .tile svg { width: 24px; height: 24px; }
+  .links span { opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .note { margin-top: 34px; display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 16px; font-size: 13px; }
+  .note b { color: #8ff0cf; }
+  @media (max-width: 700px) { .links { grid-template-columns: repeat(4, 1fr); } }
 </style>
 </head>
 <body>
 <div class="bg"><i></i></div>
 <main>
-  <div class="logo glass">B</div>
+  <img class="logo" src="../build/icon.png" alt="">
   <h1>Bill Browser</h1>
-  <p>Private by default. No history, no tracking, no ads.</p>
-  <form class="glass" action="https://duckduckgo.com/" method="get">
-    🔍 <input name="q" placeholder="Search privately with DuckDuckGo" autofocus autocomplete="off">
+  <form class="glass" id="f">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" placeholder="Search privately" autofocus autocomplete="off" spellcheck="false">
   </form>
-  <div class="links">
-    <a class="glass" href="https://en.wikipedia.org"><b>📚</b>Wikipedia</a>
-    <a class="glass" href="https://www.youtube.com"><b>▶️</b>YouTube</a>
-    <a class="glass" href="https://github.com"><b>🐙</b>GitHub</a>
-    <a class="glass" href="https://www.reddit.com"><b>💬</b>Reddit</a>
-    <a class="glass" href="https://news.ycombinator.com"><b>📰</b>Hacker News</a>
-    <a class="glass" href="https://www.openstreetmap.org"><b>🗺️</b>Maps</a>
-    <a class="glass" href="https://proton.me/mail"><b>✉️</b>Proton Mail</a>
-    <a class="glass" href="https://www.bbc.com/news"><b>🌍</b>News</a>
+  <div class="links" id="links"></div>
+  <div class="note glass">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8ff0cf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+    <span><b>Bill Shield is on.</b> Ads, trackers, fingerprinters and cookie banners are blocked.</span>
   </div>
-  <div class="note">🛡️ Bill Shield is blocking ads, trackers and fingerprinters on every site.</div>
 </main>
+<script src="newtab.js"></script>
 </body>
 </html>
