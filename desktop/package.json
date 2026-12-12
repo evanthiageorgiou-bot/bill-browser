@@ -1,0 +1,68 @@
+{
+  "name": "bill-browser",
+  "version": "1.0.0",
+  "description": "Privacy-first browser with a liquid glass UI. Blocks ads, trackers and fingerprinters.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac"
+  },
+  "author": "Bill Browser",
+  "license": "MIT",
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "cross-fetch": "^4.1.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "Bill Browser",
+  "homepage": "https://evanthiageorgiou-bot.github.io/bill-browser/",
+  "build": {
+    "appId": "io.github.billbrowser",
+    "productName": "Bill Browser",
+    "artifactName": "Bill-Browser-${os}-${arch}.${ext}",
+    "files": [
+      "main.js",
+      "ui/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "publish": null,
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Network",
+      "icon": "build/icon.png",
+      "maintainer": "Bill Browser"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "identity": null
+    }
+  }
+}

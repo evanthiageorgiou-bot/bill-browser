@@ -1,0 +1,7 @@
+node_modules/
+desktop/dist/
+android/build/
+*.jks
+*.keystore
+signing.properties
+.DS_Store

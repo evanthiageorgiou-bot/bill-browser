@@ -1,0 +1,30 @@
+/* Bill liquid glass — shared by the browser UI and the new tab page. */
+:root {
+  --ink: #0b0820; --pink: #ff3d9a; --blue: #3d7bff; --teal: #22e0b8; --violet: #7a5cff; --accent: #5fb4ff;
+}
+.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--ink); }
+body.mac .bg { background: transparent; }
+.bg::before, .bg::after, .bg i { content: ""; position: absolute; border-radius: 50%; filter: blur(70px); opacity: .75; will-change: transform; }
+.bg::before { width: 55vmax; height: 55vmax; left: -15vmax; top: -20vmax; background: var(--pink); animation: drift1 38s ease-in-out infinite alternate; }
+.bg::after  { width: 50vmax; height: 50vmax; right: -18vmax; top: 10vmax; background: var(--blue); animation: drift2 44s ease-in-out infinite alternate; }
+.bg i { width: 45vmax; height: 45vmax; left: 10vmax; bottom: -25vmax; background: var(--teal); animation: drift1 50s ease-in-out infinite alternate-reverse; }
+@keyframes drift1 { to { transform: translate(12vmax, 8vmax) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-10vmax, 6vmax) scale(.9); } }
+
+.glass {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.06));
+  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.26);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08), 0 8px 26px rgba(0,0,0,.22);
+}
+.glass::before { /* specular sheen */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 70% at 20% 0%, rgba(255,255,255,.3), transparent 55%);
+}
+.glass::after { /* soft caustic glow */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(80% 80% at 90% 110%, rgba(34,224,184,.14), rgba(255,61,154,.06) 40%, transparent 70%);
+}
+.glass.strong { background: linear-gradient(135deg, rgba(40,30,80,.55), rgba(20,14,46,.45)); }
+.glass > * { position: relative; z-index: 1; }
