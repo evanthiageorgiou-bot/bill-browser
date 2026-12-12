@@ -5,6 +5,8 @@ const path = require('path');
 const fs = require('fs');
 const fetch = require('cross-fetch');
 const { ElectronBlocker } = require('@ghostery/adblocker-electron');
+const { BraveShield } = require('./brave-shield');
+const crypto = require('crypto');
 
 // ---------- Settings ----------
 const SETTINGS_FILE = () => path.join(app.getPath('userData'), 'settings.json');
@@ -16,7 +18,8 @@ const DEFAULTS = {
   blockThirdPartyCookies: true,
   trimReferrer: true,      // cross-site Referer reduced to origin
   clearOnExit: false,      // wipe cookies/cache when quitting
-  search: 'duckduckgo',
+  search: 'brave',
+  fingerprint: true,       // Brave-style farbling of canvas, audio, WebGL and hardware hints
   showBookmarksBar: true
 };
 let settings = { ...DEFAULTS };
@@ -63,11 +66,22 @@ const UA = (() => {
 })();
 
 // ---------- Privacy layer per session ----------
-let blocker = null;
+let blocker = null;      // Ghostery engine (fallback)
+let brave = null;        // Brave's adblock-rust engine (preferred)
+const SESSION_SECRET = crypto.randomBytes(16).toString('hex');
+const countBlock = (wcId) => {
+  totalBlocked++;
+  if (wcId !== undefined) blockedPerTab.set(wcId, (blockedPerTab.get(wcId) || 0) + 1);
+  scheduleUiUpdate();
+};
 const blockedPerTab = new Map(); // webContentsId -> count
 let totalBlocked = 0;
 
 async function loadBlocker() {
+  if (BraveShield.available()) {
+    try { brave = await BraveShield.load(app.getPath('userData')); return; }
+    catch (err) { console.error('Brave engine failed, using Ghostery:', err.message); }
+  }
   // Full lists: ads + trackers + fingerprinters + annoyances (cookie banners, popups).
   const cache = path.join(app.getPath('userData'), 'shield-full.bin');
   blocker = await ElectronBlocker.fromPrebuiltFull(fetch, {
@@ -75,11 +89,7 @@ async function loadBlocker() {
     read: fs.promises.readFile,
     write: fs.promises.writeFile
   });
-  blocker.on('request-blocked', (req) => {
-    totalBlocked++;
-    if (req.tabId !== undefined) blockedPerTab.set(req.tabId, (blockedPerTab.get(req.tabId) || 0) + 1);
-    scheduleUiUpdate();
-  });
+  blocker.on('request-blocked', (req) => countBlock(req.tabId));
 }
 
 const hardened = new WeakSet();
@@ -89,6 +99,7 @@ function hardenSession(ses) {
   ses.setUserAgent(UA);
   if (blocker && settings.blockAds) blocker.enableBlockingInSession(ses);
   installRules(ses);
+  ses.registerPreloadScript({ type: 'frame', id: 'bill-shield', filePath: path.join(__dirname, 'ui', 'page-preload.js') });
   ses.on('will-download', (_e, item) => {
     const dir = app.getPath('downloads');
     let name = item.getFilename(), file = path.join(dir, name), n = 1;
@@ -125,6 +136,12 @@ function installRules(ses) {
     if (details.resourceType === 'mainFrame') {
       const cleaned = cleanUrl(details.url);
       if (cleaned !== details.url) return callback({ redirectURL: cleaned });
+    }
+    if (brave && settings.blockAds) {
+      let src; try { src = details.webContents?.getURL(); } catch {}
+      const r = brave.check(details, src);
+      if (r?.cancel) countBlock(details.webContents?.id);
+      return callback(r || {});
     }
     if (blocker && settings.blockAds) return blocker.onBeforeRequest(details, callback);
     callback({});
@@ -513,6 +530,18 @@ ipcMain.on('download-action', (e, id, what) => {
   else if (what === 'cancel') d.cancel?.();
   scheduleUiUpdate();
 });
+// Page preload asks for its fingerprint seed and cosmetic (element-hiding) rules.
+ipcMain.on('shield-config', (e, url) => {
+  let site = '';
+  try { site = siteOf(new URL(url).hostname); } catch {}
+  const seed = parseInt(crypto.createHash('sha256').update(SESSION_SECRET + site).digest('hex').slice(0, 8), 16);
+  const web = /^https?:/i.test(url);
+  const c = brave && settings.blockAds && web ? brave.cosmetic(url) : null;
+  e.returnValue = { farble: settings.fingerprint && web, seed, cosmetic: !!c, hide: c?.hide || [], exceptions: c?.exceptions || [], generichide: c?.generichide ?? true };
+});
+ipcMain.on('shield-generic', (e, classes, ids, exceptions) => {
+  e.returnValue = brave && settings.blockAds ? brave.generic(classes.slice(0, 3000), ids.slice(0, 3000), exceptions || []) : [];
+});
 ipcMain.handle('version', () => app.getVersion());
 ipcMain.handle('stats', () => ({ totalBlocked, settings }));
 
@@ -526,7 +555,8 @@ app.whenReady().then(async () => {
   ]) : null);
   createWindow();
   loadBlocker().then(() => {
-    for (const st of windows) if (settings.blockAds) { blocker.enableBlockingInSession(st.ses); installRules(st.ses); }
+    for (const st of windows) if (settings.blockAds && blocker) { blocker.enableBlockingInSession(st.ses); installRules(st.ses); }
+    console.log('Shield engine:', brave ? 'Brave adblock-rust' : 'Ghostery');
   }).catch((err) => console.error('Ad blocker failed to load:', err));
   app.on('activate', () => { if (!windows.size) createWindow(); });
 });
@@ -554,6 +584,7 @@ if (process.env.BILL_SHOT) {
       if (process.env.BILL_UI_EVAL) console.log('EVAL', await s.win.webContents.executeJavaScript(process.env.BILL_UI_EVAL).catch((e) => e));
       await new Promise((r) => setTimeout(r, 1200));
       console.log('URL', s.active.view.webContents.getURL(), await s.win.webContents.executeJavaScript("(document.querySelector('.panel.on')||{}).id+' '+document.getElementById('backdrop').className"));
+      if (process.env.BILL_PAGE_EVAL) console.log('PAGE', await s.active.view.webContents.executeJavaScript(process.env.BILL_PAGE_EVAL).catch((e) => String(e)));
       s.win.webContents.invalidate(); await new Promise((r) => setTimeout(r, 400));
       fs.writeFileSync(path.join(process.env.BILL_SHOT, 'ui.png'), (await s.win.webContents.capturePage()).toPNG());
       fs.writeFileSync(path.join(process.env.BILL_SHOT, 'page.png'), (await s.active.view.webContents.capturePage()).toPNG());

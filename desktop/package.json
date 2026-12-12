@@ -1,6 +1,6 @@
 {
   "name": "bill-browser",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Privacy-first browser with a liquid glass UI. Blocks ads, trackers and fingerprinters.",
   "main": "main.js",
   "scripts": {
@@ -14,6 +14,7 @@
   "license": "MIT",
   "dependencies": {
     "@ghostery/adblocker-electron": "^2.20.3",
+    "adblock-rs": "^0.13.7",
     "cross-fetch": "^4.1.0"
   },
   "devDependencies": {
@@ -21,17 +22,24 @@
     "electron-builder": "^26.18.0"
   },
   "productName": "Bill Browser",
-    "electronLanguages": ["en-US"],
-    "compression": "maximum",
+  "electronLanguages": [
+    "en-US"
+  ],
+  "compression": "maximum",
+    "asarUnpack": ["**/*.node"],
   "homepage": "https://evanthiageorgiou-bot.github.io/bill-browser/",
   "build": {
     "appId": "io.github.billbrowser",
     "productName": "Bill Browser",
-    "electronLanguages": ["en-US"],
+    "electronLanguages": [
+      "en-US"
+    ],
     "compression": "maximum",
+    "asarUnpack": ["**/*.node"],
     "artifactName": "Bill-Browser-${os}-${arch}.${ext}",
     "files": [
       "main.js",
+      "brave-shield.js",
       "ui/**",
       "build/icon.png",
       "package.json"

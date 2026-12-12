@@ -9,8 +9,9 @@ Android · Windows · macOS · Linux</p>
 ## Privacy tools, built in
 | | Desktop | Android |
 |---|:---:|:---:|
-| Ad, tracker & fingerprinter blocking | ✅ Ghostery engine (EasyList, EasyPrivacy & more) | ✅ 87,000+ domains |
+| Ad, tracker & fingerprinter blocking | ✅ Brave's adblock-rust engine (EasyList, EasyPrivacy, uBlock & Brave lists) | ✅ 87,000+ domains |
 | Cookie-banner removal | ✅ | — |
+| Brave-style fingerprint farbling (canvas, audio, WebGL, hardware) | ✅ | — |
 | HTTPS-Only (auto-upgrade) | ✅ | ✅ |
 | Strip tracking parameters (utm_, fbclid, gclid…) | ✅ | ✅ |
 | Third-party cookie blocking | ✅ | ✅ |
