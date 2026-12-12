@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill Store: the app store, reimagined in glass</title>
+<meta name="description" content="Bill Store is a free Android app store with a liquid glass design. Browse and install apps without a Google account. Based on Aurora Store (GPL-3.0).">
+<meta property="og:title" content="Bill Store: the app store, reimagined in glass">
+<meta property="og:description" content="Free Android app store with a liquid glass design. No Google account needed.">
+<link rel="icon" href="favicon.png">
+<style>
+:root { --ink:#0b0820; --pink:#ff3d9a; --blue:#3d7bff; --teal:#22e0b8; --violet:#7a5cff; --accent:#5fb4ff; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; color: #fff; background: var(--ink); overflow-x: hidden;
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif; }
+a { color: inherit; }
+.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.bg span { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .7; }
+.bg span:nth-child(1) { width: 60vmax; height: 60vmax; left: -20vmax; top: -25vmax; background: var(--violet); animation: d1 36s ease-in-out infinite alternate; }
+.bg span:nth-child(2) { width: 55vmax; height: 55vmax; right: -22vmax; top: 10vmax; background: var(--pink); animation: d2 42s ease-in-out infinite alternate; }
+.bg span:nth-child(3) { width: 50vmax; height: 50vmax; left: 10vmax; bottom: -30vmax; background: var(--teal); animation: d1 48s ease-in-out infinite alternate-reverse; }
+@keyframes d1 { to { transform: translate(14vmax, 10vmax) scale(1.15); } }
+@keyframes d2 { to { transform: translate(-12vmax, 8vmax) scale(.88); } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+.glass { position: relative; overflow: hidden;
+  background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05));
+  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.24);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.42), 0 12px 40px rgba(0,0,0,.25); }
+.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 70% at 20% 0%, rgba(255,255,255,.26), transparent 55%); }
+.glass > * { position: relative; }
+
+nav { position: sticky; top: 14px; z-index: 10; width: min(1100px, calc(100% - 28px)); margin: 14px auto 0; display: flex; align-items: center;
+  gap: 18px; padding: 10px 12px 10px 16px; border-radius: 26px; }
+nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; text-decoration: none; margin-right: auto; }
+nav .brand img { width: 32px; height: 32px; border-radius: 9px; }
+nav a.link { text-decoration: none; opacity: .8; font-size: 15px; }
+nav a.link:hover { opacity: 1; }
+@media (max-width: 640px) { nav a.link { display: none; } }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 700; text-decoration: none;
+  transition: transform .25s cubic-bezier(.2,1.6,.4,1); }
+.btn:hover { transform: translateY(-2px) scale(1.03); }
+.btn:active { transform: scale(.95); }
+.btn.primary { background: linear-gradient(135deg, #fff, #dfe8ff); color: #1a1033; box-shadow: 0 10px 30px rgba(95,180,255,.35); }
+.btn.small { padding: 8px 16px; font-size: 14px; }
+
+section { width: min(1100px, calc(100% - 28px)); margin: 0 auto; }
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 70px 0 30px; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; text-align: center; } .hero .cta { justify-content: center; } }
+.eyebrow { display: inline-block; margin-bottom: 14px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+h1 { font-size: clamp(42px, 6.5vw, 76px); line-height: 1.02; letter-spacing: -2px; margin: 0 0 18px; font-weight: 900; }
+h1 em { font-style: normal; background: linear-gradient(90deg, var(--teal), var(--accent), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { font-size: 20px; opacity: .82; margin: 0 0 28px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.note { margin-top: 14px; font-size: 14px; opacity: .65; }
+
+/* Phone mock-up */
+.phone { width: 330px; max-width: 100%; aspect-ratio: 9 / 19.5; margin: 0 auto; border-radius: 48px; padding: 12px;
+  background: linear-gradient(145deg, #2a2440, #0e0a20); box-shadow: 0 40px 80px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.12);
+  animation: float 7s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-12px) rotate(-1.5deg); } }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 38px; overflow: hidden; background: var(--ink); font-size: 11px; }
+.screen .sbg span { position: absolute; border-radius: 50%; filter: blur(30px); opacity: .75; }
+.screen .sbg span:nth-child(1) { width: 260px; height: 260px; left: -90px; top: -90px; background: var(--pink); }
+.screen .sbg span:nth-child(2) { width: 240px; height: 240px; right: -110px; top: 220px; background: var(--blue); }
+.screen .sbg span:nth-child(3) { width: 220px; height: 220px; left: -40px; bottom: -80px; background: var(--teal); }
+.scroll { position: absolute; inset: 0; padding: 34px 14px 90px; overflow: hidden; }
+.scroll .inner { animation: scrollv 16s ease-in-out infinite; }
+@keyframes scrollv { 0%, 20% { transform: none; } 50%, 70% { transform: translateY(-170px); } 100% { transform: none; } }
+.date { font-size: 9px; font-weight: 700; opacity: .7; letter-spacing: .4px; }
+.title { display: flex; align-items: center; justify-content: space-between; font-size: 26px; font-weight: 900; margin: 0 0 8px; }
+.title i { width: 24px; height: 24px; border-radius: 50%; display: inline-block; margin-left: 5px; }
+.seg { display: flex; padding: 3px; border-radius: 99px; margin-bottom: 10px; }
+.seg b { flex: 1; text-align: center; padding: 6px 0; border-radius: 99px; font-weight: 600; opacity: .7; }
+.seg b.on { background: rgba(255,255,255,.3); opacity: 1; }
+.feat { height: 150px; border-radius: 20px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(135deg, #7a5cff, #22e0b8); margin-bottom: 12px; }
+.feat .tag { align-self: flex-start; padding: 3px 8px; border-radius: 99px; font-size: 8px; font-weight: 800; letter-spacing: .6px; }
+.feat .cap { display: flex; align-items: center; gap: 8px; padding: 7px; border-radius: 14px; }
+.ico { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 18px; flex: none; }
+.cap div { flex: 1; } .cap b, .row b { display: block; font-size: 11px; } .cap small, .row small { opacity: .7; font-size: 9px; }
+.get { padding: 4px 11px; border-radius: 99px; background: rgba(255,255,255,.17); border: .5px solid rgba(255,255,255,.3); color: var(--accent); font-weight: 900; font-size: 10px; }
+.sec { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; font-weight: 900; margin: 10px 2px 4px; }
+.sec span { font-size: 10px; color: var(--teal); font-weight: 700; }
+.row { display: flex; align-items: center; gap: 9px; padding: 7px 2px; border-bottom: .5px solid rgba(255,255,255,.12); }
+.row .ico { width: 40px; height: 40px; border-radius: 11px; font-size: 20px; }
+.row div { flex: 1; } .stars { color: rgba(255,255,255,.6); font-size: 8px; }
+.tabbar { position: absolute; left: 10px; right: 10px; bottom: 12px; height: 50px; border-radius: 25px; display: flex; align-items: center; }
+.tabbar .bubble { position: absolute; top: 4px; bottom: 4px; width: calc(25% - 4px); left: 4px; border-radius: 21px; background: rgba(255,255,255,.25);
+  animation: bubble 8s cubic-bezier(.4,1.6,.5,1) infinite; }
+@keyframes bubble { 0%, 22% { left: 4px; } 28%, 47% { left: 25%; } 53%, 72% { left: 50%; } 78%, 97% { left: 4px; } }
+.tabbar span { flex: 1; text-align: center; font-size: 8px; font-weight: 600; z-index: 1; }
+.tabbar span em { display: block; font-style: normal; font-size: 15px; }
+
+h2 { font-size: clamp(32px, 4.5vw, 50px); letter-spacing: -1px; margin: 0 0 10px; font-weight: 900; text-align: center; }
+.sub { text-align: center; opacity: .75; margin: 0 auto 40px; max-width: 640px; }
+.block { padding: 90px 0 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.card { padding: 24px; border-radius: 26px; transition: transform .35s cubic-bezier(.2,1.4,.4,1); }
+.card:hover { transform: translateY(-4px) scale(1.015); }
+.card .emoji { font-size: 28px; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; margin-bottom: 14px; }
+.card h3 { margin: 0 0 6px; font-size: 19px; }
+.card p { margin: 0; opacity: .75; font-size: 15px; }
+
+.steps { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.steps .card { padding-top: 54px; }
+.steps .card::after { counter-increment: s; content: counter(s); position: absolute; top: 18px; left: 24px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: var(--ink); font-weight: 900; display: grid; place-items: center; font-size: 15px; }
+
+.dl { text-align: center; padding: 46px 28px; border-radius: 34px; }
+.dl img { width: 110px; height: 110px; border-radius: 28px; box-shadow: 0 20px 50px rgba(122,92,255,.5); }
+.dl h2 { margin-top: 18px; }
+
+details { padding: 18px 22px; border-radius: 22px; margin-bottom: 12px; }
+summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; }
+summary::after { content: "+"; font-size: 22px; line-height: 1; transition: transform .3s; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { margin: 12px 0 0; opacity: .8; }
+footer { text-align: center; padding: 80px 20px 50px; opacity: .65; font-size: 14px; }
+.reveal { opacity: 0; transform: translateY(30px) scale(.98); transition: opacity .8s, transform .8s cubic-bezier(.2,1,.3,1); }
+.reveal.in { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+<div class="bg"><span></span><span></span><span></span></div>
+
+<nav class="glass">
+  <a class="brand" href="store.html"><img src="img/billstore.png" alt="">Bill Store</a>
+  <a class="link" href="#features">Features</a>
+  <a class="link" href="#install">How to install</a>
+  <a class="link" href="#faq">FAQ</a>
+  <a class="link" href="index.html">Bill Browser</a>
+  <a class="btn primary small" href="#download">Download</a>
+</nav>
+
+<section class="hero">
+  <div>
+    <span class="eyebrow glass">📱 Android · Free · No Google account</span>
+    <h1>The app store, <em>reimagined in glass.</em></h1>
+    <p class="lead">Bill Store lets you browse and install Android apps without a Google account, wrapped in a liquid glass design with featured cards, clean lists and buttery animations.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/evanthiageorgiou-bot/bill-store/releases/latest/download/Bill-Store.apk">⬇ Download APK</a>
+      <a class="btn glass" href="https://github.com/evanthiageorgiou-bot/bill-store">Source code</a>
+    </div>
+    <div class="note">Android 6.0 or newer · About 10 MB · Free &amp; open source (GPL-3.0)</div>
+  </div>
+
+  <div class="phone" aria-label="Bill Store app preview with example apps">
+    <div class="screen">
+      <div class="sbg"><span></span><span></span><span></span></div>
+      <div class="scroll"><div class="inner">
+        <div class="date">SATURDAY 12 DECEMBER</div>
+        <div class="title">Apps <span><i class="glass"></i><i class="glass"></i></span></div>
+        <div class="seg glass"><b class="on">For you</b><b>Top charts</b><b>Categories</b></div>
+        <div class="feat glass">
+          <span class="tag glass">FEATURED</span>
+          <div class="cap glass"><div class="ico" style="background:linear-gradient(135deg,#ffb36b,#ff3d9a)">🌅</div><div><b>Sunrise Journal</b><small>Calm Labs</small></div><span class="get">GET</span></div>
+        </div>
+        <div class="sec">Popular apps <span>See All</span></div>
+        <div class="row"><div class="ico" style="background:linear-gradient(135deg,#3d7bff,#22e0b8)">🧭</div><div><b>Drift Maps</b><span class="stars">★★★★★ 4.8 · 2M</span><small>Travel</small></div><span class="get">GET</span></div>
+        <div class="row"><div class="ico" style="background:linear-gradient(135deg,#7a5cff,#ff3d9a)">📷</div><div><b>Lumen Camera</b><span class="stars">★★★★☆ 4.5 · 880K</span><small>Photography</small></div><span class="get">GET</span></div>
+        <div class="row"><div class="ico" style="background:linear-gradient(135deg,#22e0b8,#9dff6b)">💳</div><div><b>Mint Wallet</b><span class="stars">★★★★☆ 4.4 · 310K</span><small>Finance</small></div><span class="get">GET</span></div>
+        <div class="sec">Games we love <span>See All</span></div>
+        <div class="row"><div class="ico" style="background:linear-gradient(135deg,#ff3d9a,#7a5cff)">🏎️</div><div><b>Neon Racer</b><span class="stars">★★★★★ 4.7 · 5M</span><small>Racing</small></div><span class="get">GET</span></div>
+        <div class="row"><div class="ico" style="background:linear-gradient(135deg,#22e0b8,#ffd36b)">🧩</div><div><b>Block Bloom</b><span class="stars">★★★★★ 4.9 · 1M</span><small>Puzzle</small></div><span class="get">GET</span></div>
+      </div></div>
+      <div class="tabbar glass"><div class="bubble"></div>
+        <span><em>▦</em>Apps</span><span><em>🎮</em>Games</span><span><em>⟳</em>Updates</span><span><em>🔍</em>Search</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="features">
+  <h2 class="reveal">Everything you'd expect, nothing you wouldn't.</h2>
+  <p class="sub reveal">A full app store, rebuilt with a design you'll actually enjoy using.</p>
+  <div class="grid">
+    <div class="card glass reveal"><div class="emoji glass">🫧</div><h3>Liquid glass design</h3><p>Frosted panels, a see-through tab bar and a slowly drifting colour backdrop. Pick Vibrant, Calm or Midnight in settings.</p></div>
+    <div class="card glass reveal"><div class="emoji glass">✨</div><h3>Featured cards</h3><p>Big swipeable cards with a parallax effect show off great apps at the top of every page.</p></div>
+    <div class="card glass reveal"><div class="emoji glass">📋</div><h3>Clean app lists</h3><p>Rounded icons, star ratings, review counts and a GET button on every row, like the stores you already know.</p></div>
+    <div class="card glass reveal"><div class="emoji glass">🔍</div><h3>Smarter search</h3><p>Trending searches, live suggestions as you type, colourful category tiles and screenshots right in the results.</p></div>
+    <div class="card glass reveal"><div class="emoji glass">🕶️</div><h3>No Google account</h3><p>Browse and download anonymously. Prefer your own account? You can sign in with it too.</p></div>
+    <div class="card glass reveal"><div class="emoji glass">🔄</div><h3>Updates in one place</h3><p>See which of your apps have updates and install them all with one tap.</p></div>
+    <div class="card glass reveal"><div class="emoji glass">🕵️</div><h3>Tracker reports</h3><p>Check which trackers an app contains (powered by Exodus Privacy) before you install it.</p></div>
+    <div class="card glass reveal"><div class="emoji glass">🌀</div><h3>Springy animations</h3><p>Liquid zoom between screens, a tab bubble that wobbles into place, and a light haptic tap on every press.</p></div>
+    <div class="card glass reveal"><div class="emoji glass">🆓</div><h3>Free &amp; open source</h3><p>No ads, no subscriptions. The full source code is on GitHub under the GPL-3.0 license.</p></div>
+  </div>
+</section>
+
+<section class="block" id="install">
+  <h2 class="reveal">How to install</h2>
+  <p class="sub reveal">Bill Store isn't on Google Play, so it installs from a file. It takes about a minute.</p>
+  <div class="steps">
+    <div class="card glass reveal"><h3>Download the APK</h3><p>Tap <b>Download APK</b> on this page from your Android phone.</p></div>
+    <div class="card glass reveal"><h3>Open the file</h3><p>Open it from your notifications or the <b>Files</b> app, in <b>Downloads</b>.</p></div>
+    <div class="card glass reveal"><h3>Allow the install</h3><p>If asked, allow your browser or Files app to <b>install unknown apps</b>, then tap <b>Install</b>.</p></div>
+    <div class="card glass reveal"><h3>Choose how to sign in</h3><p>Open Bill Store and pick <b>Anonymous</b> to start browsing straight away.</p></div>
+  </div>
+</section>
+
+<section class="block" id="download">
+  <div class="dl glass reveal">
+    <img src="img/billstore.png" alt="Bill Store icon">
+    <h2>Get Bill Store</h2>
+    <p class="sub" style="margin-bottom:24px">Free for Android 6.0 and newer.</p>
+    <div class="cta" style="justify-content:center">
+      <a class="btn primary" href="https://github.com/evanthiageorgiou-bot/bill-store/releases/latest/download/Bill-Store.apk">⬇ Download APK</a>
+      <a class="btn glass" href="https://github.com/evanthiageorgiou-bot/bill-store/releases">All versions</a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <h2 class="reveal">Questions</h2>
+  <p class="sub reveal">The honest answers.</p>
+  <details class="glass reveal"><summary>Is Bill Store safe?</summary><p>Bill Store is open source, so anyone can read exactly what it does. Apps you install come from Google Play's own servers, the same files you'd get from the Play Store.</p></details>
+  <details class="glass reveal"><summary>Why does my phone warn me when I install it?</summary><p>Android shows a warning for any app that doesn't come from the Play Store. That's normal for apps installed from a file. Some phones (like Xiaomi) also say the app "hasn't been scanned"; tap <b>Install anyway</b>.</p></details>
+  <details class="glass reveal"><summary>Do I need a Google account?</summary><p>No. Choose anonymous sign-in and start browsing. Paid apps and your purchased apps need your own Google account.</p></details>
+  <details class="glass reveal"><summary>Is it allowed to use Google Play like this?</summary><p>Bill Store reaches Google Play with shared anonymous accounts, like Aurora Store does. Google's terms of service don't allow this, and anonymous access can stop working for a while. Use it at your own risk.</p></details>
+  <details class="glass reveal"><summary>Who makes it?</summary><p>Bill Store is a modified version of <a href="https://gitlab.com/AuroraOSS/AuroraStore">Aurora Store</a> by Aurora OSS and contributors, licensed under GPL-3.0. All credit for the store engine goes to them. Bill Store isn't affiliated with Aurora OSS or Google.</p></details>
+</section>
+
+<footer>
+  <p>Bill Store is free software under the GNU GPL v3.0. Based on <a href="https://gitlab.com/AuroraOSS/AuroraStore">Aurora Store</a>.<br>
+  Android is a trademark of Google LLC. The apps shown in the preview are examples.</p>
+  <p><a href="index.html">Bill Browser</a> · <a href="https://github.com/evanthiageorgiou-bot/bill-store">GitHub</a> · <a href="https://github.com/evanthiageorgiou-bot/bill-store/issues">Report a problem</a></p>
+</footer>
+
+<script>
+const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(el); });
+</script>
+</body>
+</html>
