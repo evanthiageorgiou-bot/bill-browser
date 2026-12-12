@@ -1,6 +1,6 @@
 {
   "name": "bill-browser",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Privacy-first browser with a liquid glass UI. Blocks ads, trackers and fingerprinters.",
   "main": "main.js",
   "scripts": {
@@ -40,6 +40,8 @@
     "files": [
       "main.js",
       "brave-shield.js",
+      "!node_modules/adblock-rs/{target,src,benches,data,tests}/**",
+      "!node_modules/adblock-rs/js/{src,test}/**",
       "ui/**",
       "build/icon.png",
       "package.json"
